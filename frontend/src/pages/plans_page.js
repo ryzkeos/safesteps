@@ -9,7 +9,7 @@ import { confirm_dialog } from '../components/common/modal.js';
 import { toast } from '../components/common/toast.js';
 import { async_view } from '../components/common/async_view.js';
 import { empty_state, skeleton } from '../components/common/states.js';
-import { journey_view, severity_chip } from '../components/tree/journey_view.js';
+import { journey_view } from '../components/tree/journey_view.js';
 
 function plan_card(plan, memory) {
   const snap = plan.snapshot;
@@ -37,7 +37,7 @@ function plan_card(plan, memory) {
   return h(
     'article',
     { class: 'card plan_card', 'aria-label': plan.title },
-    h('div', { class: 'plan_card_head' }, h('div', { class: 'plan_card_text' }, h('span', { class: 'journey_kicker' }, text(snap.category || 'Emergency')), h('h3', { class: 'plan_card_title', title: plan.title }, snap.situation ? text(snap.situation) : text(plan.title)), h('span', { class: 'plan_card_meta' }, `Saved ${format_date(plan.saved_at)}`)), h('div', { class: 'plan_card_side' }, severity_chip(snap.severity), remove)),
+    h('div', { class: 'plan_card_head' }, h('div', { class: 'plan_card_text' }, h('span', { class: 'journey_kicker' }, text(snap.category || 'Emergency')), h('h3', { class: 'plan_card_title', title: plan.title }, snap.situation ? text(snap.situation) : text(plan.title)), h('span', { class: 'plan_card_meta' }, `Saved ${format_date(plan.saved_at)}`)), h('div', { class: 'plan_card_side' }, remove)),
     h('p', { class: 'plan_card_headline' }, snap.headline),
     h('div', { class: 'row' }, toggle),
     detail

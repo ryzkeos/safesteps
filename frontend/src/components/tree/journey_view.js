@@ -42,7 +42,7 @@ export function journey_view({ journey, headline, memory, key_prefix, final = fa
   const blocks = [];
   if (journey.situation) {
     blocks.push(
-      h('div', { class: 'journey_head' }, h('span', { class: 'journey_kicker' }, text(journey.category || 'Emergency')), h('span', { class: 'journey_title' }, text(journey.situation)), severity_chip(journey.severity))
+      h('div', { class: 'journey_head' }, h('span', { class: 'journey_kicker' }, text(journey.category || 'Emergency')), h('span', { class: 'journey_title' }, text(journey.situation)))
     );
   }
   if (final && headline) blocks.push(h('p', { class: 'journey_headline' }, icon('flag'), h('span', null, headline)));

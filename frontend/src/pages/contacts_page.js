@@ -54,7 +54,7 @@ function contact_card(contact, { on_edit, on_delete }) {
     { class: 'person_card', 'aria-label': contact.name },
     h('span', { class: 'person_badge' }, icon('user')),
     h('div', { class: 'person_text' }, h('span', { class: 'person_name', title: contact.name }, contact.name), h('span', { class: 'person_line', title: contact.relationship || contact.phone }, contact.relationship || contact.phone), contact.note ? h('span', { class: 'person_note', title: contact.note }, contact.note) : null),
-    h('div', { class: 'person_actions' }, call_link({ phone: contact.phone, label: contact.phone }), h('div', { class: 'row person_tools' }, edit, remove))
+    h('div', { class: 'person_actions' }, call_link({ phone: contact.phone, label: contact.name, icon_only: true, class: 'person_call' }), edit, remove)
   );
 }
 

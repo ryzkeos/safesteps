@@ -7,7 +7,7 @@ import { button } from '../common/button.js';
 import { call_link } from '../common/call_link.js';
 import { empty_state, skeleton } from '../common/states.js';
 import { node_icon, node_name } from './tree_canvas.js';
-import { checklist, contact_card, journey_view, severity_chip } from './journey_view.js';
+import { checklist, contact_card, journey_view } from './journey_view.js';
 
 const HINTS = {
   hub: 'Open a category that matches your emergency.',
@@ -141,7 +141,7 @@ export function create_node_panel({ model, state, on_select, on_save_plan, on_ad
           'div',
           { class: 'node_panel_head' },
           h('span', { class: `node_panel_badge ${level_class(info.level)}` }, icon(node_icon(node))),
-          h('div', { class: 'node_panel_title' }, h('h2', { class: 'node_panel_name', title: node_name(node) }, node_name(node)), h('div', { class: 'node_panel_chips' }, h('span', { class: 'chip' }, text(info.label)), h('span', { class: 'chip' }, `Level ${node.depth}`), node.kind === 'situation' ? severity_chip(node.meta?.severity) : null))
+          h('div', { class: 'node_panel_title' }, h('span', { class: 'node_panel_kicker' }, text(info.label)), h('h2', { class: 'node_panel_name', title: node_name(node) }, node_name(node)))
         ),
         path_nav(node),
         body_block(node),

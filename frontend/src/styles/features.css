@@ -447,3 +447,117 @@
     display: none;
   }
 }
+
+.node_panel_kicker {
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.node_panel_head {
+  align-items: center;
+}
+
+.node_panel_title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin_actions,
+.contact_card_calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space_2);
+}
+
+.admin_actions > *,
+.contact_card_calls > * {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.contact_card_calls > .call_link:only-child {
+  flex-basis: 100%;
+}
+
+.person_card {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+}
+
+.person_actions {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: var(--space_2);
+  width: 100%;
+}
+
+.person_actions > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.person_actions .btn {
+  width: 100%;
+}
+
+.person_actions .btn_icon {
+  width: 100%;
+  min-width: var(--control_height);
+}
+
+@media (min-width: 40rem) {
+  .person_card {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .person_actions {
+    grid-column: auto;
+    width: auto;
+  }
+
+  .person_actions > * {
+    flex: none;
+  }
+
+  .person_actions .btn,
+  .person_actions .btn_icon {
+    width: var(--control_height);
+  }
+}
+
+.plan_card .row > .btn {
+  flex: 1 1 100%;
+}
+
+.plan_card_head {
+  align-items: center;
+}
+
+.journey_head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space_1);
+}
+
+.person_grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+}
+
+@media (max-width: 30rem) {
+  .check_item {
+    padding: var(--space_2);
+    gap: var(--space_2);
+  }
+
+  .node_panel_summary {
+    padding: var(--space_2);
+  }
+
+  .person_card {
+    padding: var(--space_3);
+  }
+}
