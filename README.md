@@ -19,7 +19,7 @@ SafeSteps gives general guidance. It does not replace professional help. Hotline
 
 ## Usage
 
-1. Log in. A first admin is created by the seed (see INSTALLATION.md). New people can sign up as regular users.
+1. Log in. A first admin is created by the seed (see docs/INSTALLATION.md). New people can sign up as regular users.
 2. Open a category, then a situation, and answer the questions.
 3. Follow the safety guide and call the contacts shown.
 4. On the summary, press Save This Plan to keep it under My Plans.
