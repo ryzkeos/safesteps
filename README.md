@@ -39,3 +39,4 @@ Published: December 2026
 - Safety guide checklists, one tap emergency contacts and decision summaries
 - Admin and user roles, tree editing, saved plans and personal contacts
 - Dark and light themes, mobile first layout
+- A public home page for visitors who are not logged in, with a try it yourself emergency path

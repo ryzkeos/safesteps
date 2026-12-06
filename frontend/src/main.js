@@ -8,13 +8,14 @@ import { error_state } from './components/common/states.js';
 import { mount_login_page } from './pages/login_page.js';
 import { mount_signup_page } from './pages/signup_page.js';
 import { mount_tree_page } from './pages/tree_page.js';
+import { mount_home_page } from './pages/home_page.js';
 import { mount_plans_page } from './pages/plans_page.js';
 import { mount_contacts_page } from './pages/contacts_page.js';
 import { mount_users_page } from './pages/users_page.js';
 import { mount_profile_page } from './pages/profile_page.js';
 import { mount_not_found_page } from './pages/not_found_page.js';
 
-register_route('/', { page: mount_tree_page, access: 'user' });
+register_route('/', { page: (main, context) => (context.user ? mount_tree_page(main, context) : mount_home_page(main)), access: 'any' });
 register_route('/plans', { page: mount_plans_page, access: 'user' });
 register_route('/contacts', { page: mount_contacts_page, access: 'user' });
 register_route('/admin/users', { page: mount_users_page, access: 'admin' });
