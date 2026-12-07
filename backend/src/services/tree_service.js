@@ -39,8 +39,14 @@ export function shape_node(row) {
 }
 
 export function get_root() {
-  const row = db.prepare(`SELECT ${COLUMNS} FROM nodes n WHERE n.parent_id IS NULL ORDER BY n.id LIMIT 1`).get();
-  return row ? shape_node(row) : null;
+  return get_roots()[0] || null;
+}
+
+export function get_roots() {
+  return db
+    .prepare(`SELECT ${COLUMNS} FROM nodes n WHERE n.parent_id IS NULL ORDER BY n.position, n.id`)
+    .all()
+    .map(shape_node);
 }
 
 export function get_node(id) {
@@ -114,9 +120,7 @@ export function get_node_details(id) {
        SELECT COUNT(*) AS size, MAX(depth) AS deepest FROM sub`
     )
     .get(id);
-  const siblings = node.parent_id
-    ? db.prepare('SELECT COUNT(*) AS total FROM nodes WHERE parent_id = ?').get(node.parent_id).total - 1
-    : 0;
+  const siblings = db.prepare('SELECT COUNT(*) AS total FROM nodes WHERE parent_id IS ?').get(node.parent_id).total - 1;
   return {
     node,
     path: path.map(({ id: item_id, kind, name, depth }) => ({ id: item_id, kind, name, depth })),
@@ -190,23 +194,32 @@ function check_fields(kind, name, body, meta) {
 }
 
 export function create_node({ parent_id, kind, name, body, meta }) {
-  const parent = get_node(Number(parent_id));
-  if (!parent) throw not_found('We could not find the parent item.');
-  if (!KINDS.includes(kind) || kind === 'hub') throw bad_request('Pick a valid type of item.', { kind: 'Pick a valid type.' });
-  if (!CHILD_RULES[parent.kind].includes(kind)) {
-    throw bad_request(`A ${kind} cannot go under a ${parent.kind}.`, { kind: `A ${kind} cannot go under a ${parent.kind}.` });
+  const is_root = parent_id === null || parent_id === undefined || parent_id === '';
+  const parent = is_root ? null : get_node(Number(parent_id));
+  if (!is_root && !parent) throw not_found('We could not find the parent item.');
+  if (!KINDS.includes(kind)) throw bad_request('Pick a valid type of item.', { kind: 'Pick a valid type.' });
+  if (is_root) {
+    if (kind !== 'hub') throw bad_request('Only a hub can go on the first level.', { kind: 'Only a hub can go on the first level.' });
+  } else {
+    if (kind === 'hub') throw bad_request('A hub can only go on the first level.', { kind: 'A hub can only go on the first level.' });
+    if (!CHILD_RULES[parent.kind].includes(kind)) {
+      throw bad_request(`A ${kind} cannot go under a ${parent.kind}.`, { kind: `A ${kind} cannot go under a ${parent.kind}.` });
+    }
+    if (parent.depth + 1 > MAX_DEPTH) throw bad_request(`The tree can be ${MAX_DEPTH} levels deep at most.`);
   }
-  if (parent.depth + 1 > MAX_DEPTH) throw bad_request(`The tree can be ${MAX_DEPTH} levels deep at most.`);
 
   const clean_name = clean_text(name, 90);
   const clean_body = typeof body === 'string' ? body.replace(/\r/g, '').trim().slice(0, 1500) : '';
   const clean_meta_value = clean_meta(kind, meta);
   check_fields(kind, clean_name, clean_body, clean_meta_value);
 
-  const position = db.prepare('SELECT COALESCE(MAX(position), -1) + 1 AS next FROM nodes WHERE parent_id = ?').get(parent.id).next;
+  const parent_key = parent ? parent.id : null;
+  const position = db
+    .prepare('SELECT COALESCE(MAX(position), -1) + 1 AS next FROM nodes WHERE parent_id IS ?')
+    .get(parent_key).next;
   const result = db
     .prepare('INSERT INTO nodes (parent_id, kind, name, depth, position, body, meta, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(parent.id, kind, clean_name, parent.depth + 1, position, clean_body || null, JSON.stringify(clean_meta_value), new Date().toISOString());
+    .run(parent_key, kind, clean_name, parent ? parent.depth + 1 : 1, position, clean_body || null, JSON.stringify(clean_meta_value), new Date().toISOString());
   return get_node(Number(result.lastInsertRowid));
 }
 
@@ -230,7 +243,7 @@ export function update_node(id, { name, body, meta }) {
 export function delete_node(id) {
   const node = get_node(id);
   if (!node) throw not_found();
-  if (node.kind === 'hub') throw conflict('The first item of the tree cannot be removed.');
+  if (node.kind === 'hub' && get_roots().length <= 1) throw conflict('The last first level item of the tree cannot be removed.');
   const removed = db
     .prepare(
       `WITH RECURSIVE sub(id) AS (SELECT id FROM nodes WHERE id = ? UNION ALL SELECT n.id FROM nodes n JOIN sub s ON n.parent_id = s.id)
@@ -244,9 +257,8 @@ export function delete_node(id) {
 export function move_node(id, direction) {
   const node = get_node(id);
   if (!node) throw not_found();
-  if (!node.parent_id) throw conflict('The first item has no siblings.');
   if (direction !== 'up' && direction !== 'down') throw bad_request('Move up or down.');
-  const siblings = db.prepare('SELECT id FROM nodes WHERE parent_id = ? ORDER BY position, id').all(node.parent_id).map((row) => row.id);
+  const siblings = db.prepare('SELECT id FROM nodes WHERE parent_id IS ? ORDER BY position, id').all(node.parent_id).map((row) => row.id);
   const index = siblings.indexOf(id);
   const target = direction === 'up' ? index - 1 : index + 1;
   if (target < 0 || target >= siblings.length) return false;

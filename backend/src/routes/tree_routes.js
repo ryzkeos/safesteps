@@ -1,7 +1,7 @@
 import { route } from '../lib/router.js';
 import { send_json } from '../lib/http.js';
 import { bad_request, not_found } from '../lib/api_error.js';
-import { CHILD_RULES, SEVERITIES, TONES, get_children, get_node_details, get_path, get_root, search_nodes, tree_stats } from '../services/tree_service.js';
+import { CHILD_RULES, SEVERITIES, TONES, get_children, get_node_details, get_path, get_root, get_roots, search_nodes, tree_stats } from '../services/tree_service.js';
 
 function node_id(params) {
   const id = Number(params.id);
@@ -12,7 +12,7 @@ function node_id(params) {
 route('GET', '/api/tree/root', ({ res }) => {
   const root = get_root();
   if (!root) throw not_found('The tree is empty. Run the seed to load it.');
-  send_json(res, 200, { root, stats: tree_stats(), rules: { child_kinds: CHILD_RULES, severities: SEVERITIES, tones: TONES } });
+  send_json(res, 200, { root, roots: get_roots(), stats: tree_stats(), rules: { child_kinds: CHILD_RULES, severities: SEVERITIES, tones: TONES } });
 });
 
 route('GET', '/api/tree/search', ({ res, url }) => {

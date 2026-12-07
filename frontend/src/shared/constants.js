@@ -32,6 +32,7 @@ export const TONES = {
 };
 
 export const KIND_BLURBS = {
+  hub: 'A first level group of the tree, like the Emergency Hub.',
   category: 'A kind of emergency, like Fire or Medical.',
   situation: 'A specific problem inside a category.',
   question: 'A question that splits the path in two or more.',

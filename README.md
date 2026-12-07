@@ -12,7 +12,7 @@ The tree is the whole app:
 - Guides are checklists you can tick off as you go.
 - Every contact is one tap to call, with the national hotline 911 always in the header.
 - The summary at the end lists your decisions, what to do and who to call.
-- Admins can branch anything anywhere the rules allow: add, edit, delete and reorder items right in the tree.
+- Admins can branch anything anywhere the rules allow: add, edit, delete and reorder items right in the tree. Admins can also add more first level hubs next to the Emergency Hub.
 - Users keep saved plans and their own personal contacts.
 
 SafeSteps gives general guidance. It does not replace professional help. Hotline numbers can change, so confirm them with your local officials.
