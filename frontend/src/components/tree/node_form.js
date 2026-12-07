@@ -18,7 +18,7 @@ function body_label(kind) {
 
 export function open_node_form({ mode, parent, node, rules, on_saved }) {
   const editing = mode === 'edit';
-  const allowed = editing ? [node.kind] : rules.child_kinds[parent.kind] || [];
+  const allowed = editing ? [node.kind] : parent ? rules.child_kinds[parent.kind] || [] : ['hub'];
   let kind = editing ? node.kind : allowed[0];
   const seed = editing ? { name: node.name, body: node.body, meta: node.meta || {} } : { name: '', body: '', meta: {} };
   let fields = {};
@@ -79,7 +79,7 @@ export function open_node_form({ mode, parent, node, rules, on_saved }) {
   }
   build();
 
-  const heading = editing ? `Edit ${kind_info(kind).label}` : `Add Under ${text(parent.name).slice(0, 28)}`;
+  const heading = editing ? `Edit ${kind_info(kind).label}` : parent ? `Add Under ${text(parent.name).slice(0, 28)}` : 'Add First Level Item';
   const modal = open_modal({ title: heading, body: form, footer });
   cancel.addEventListener('click', () => modal.close(false));
 
@@ -94,7 +94,7 @@ export function open_node_form({ mode, parent, node, rules, on_saved }) {
     busy = true;
     save.set_loading(true);
     try {
-      const result = editing ? await update_node(node.id, payload) : await create_node({ ...payload, parent_id: parent.id, kind });
+      const result = editing ? await update_node(node.id, payload) : await create_node({ ...payload, parent_id: parent ? parent.id : null, kind });
       modal.close(true);
       toast(editing ? 'Your changes were saved.' : 'The item was added to the tree.');
       on_saved(result);

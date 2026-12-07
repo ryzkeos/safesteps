@@ -3,7 +3,7 @@ import { fetch_children } from '../../services/tree_api.js';
 export function create_tree_model(on_change = () => {}) {
   const nodes = new Map();
   const open = new Set();
-  let root_id = null;
+  let root_ids = [];
 
   function add_node(raw) {
     const existing = nodes.get(raw.id);
@@ -48,7 +48,8 @@ export function create_tree_model(on_change = () => {}) {
     if (!node || node.child_count === 0) return;
     await load_children(id);
     const parent = nodes.get(node.parent_id);
-    parent?.children?.forEach((sibling) => {
+    const siblings = parent ? parent.children : root_ids;
+    siblings?.forEach((sibling) => {
       if (sibling !== id) close(sibling);
     });
     open.add(id);
@@ -68,7 +69,7 @@ export function create_tree_model(on_change = () => {}) {
 
   function collapse_all() {
     open.clear();
-    if (root_id !== null) open.add(root_id);
+    if (root_ids.length > 0) open.add(root_ids[0]);
     on_change();
   }
 
@@ -97,16 +98,18 @@ export function create_tree_model(on_change = () => {}) {
     node.children?.forEach(forget);
     open.delete(id);
     nodes.delete(id);
+    root_ids = root_ids.filter((root_id) => root_id !== id);
   }
 
-  function set_root(raw) {
-    root_id = raw.id;
-    add_node(raw);
+  function set_roots(list) {
+    const next = list.map((raw) => add_node(raw).id);
+    root_ids.filter((id) => !next.includes(id)).forEach(forget);
+    root_ids = next;
   }
 
   const get = (id) => nodes.get(id);
   const parent_of = (id) => nodes.get(nodes.get(id)?.parent_id);
-  const siblings_of = (id) => parent_of(id)?.children || [id];
+  const siblings_of = (id) => parent_of(id)?.children || (root_ids.includes(id) ? root_ids : [id]);
 
   function path_to(id) {
     const path = [];
@@ -142,7 +145,7 @@ export function create_tree_model(on_change = () => {}) {
       return y;
     }
 
-    if (root_id !== null) place(root_id);
+    root_ids.forEach(place);
     const width = pad * 2 + levels * w + (levels - 1) * gap_x;
     const height = pad * 2 + ruler + Math.max(rows, 1) * h + Math.max(rows - 1, 0) * gap_y;
     return { positions, order, edges, width, height, deepest };
@@ -159,14 +162,17 @@ export function create_tree_model(on_change = () => {}) {
     collapse,
     collapse_below,
     collapse_all,
-    set_root,
+    set_roots,
     add_node,
     patch_node,
     reload_children,
     forget,
     is_open: (id) => open.has(id),
     get root_id() {
-      return root_id;
+      return root_ids.length > 0 ? root_ids[0] : null;
+    },
+    get root_ids() {
+      return root_ids;
     }
   };
 }

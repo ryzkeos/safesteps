@@ -108,13 +108,13 @@ export function create_node_panel({ model, state, on_select, on_save_plan, on_ad
     if (!state.is_admin) return null;
     const allowed = state.rules?.child_kinds?.[node.kind] || [];
     const act = (action) => () => on_admin(action, node);
-    const root = node.parent_id === null;
+    const only_root = node.parent_id === null && model.root_ids.length <= 1;
     const buttons = [
       button({ label: 'Add Child', icon: 'plus', variant: 'primary', disabled: allowed.length === 0, disabled_reason: allowed.length === 0 ? 'A summary is the last stop, nothing can go under it.' : undefined, on_click: act('add') }),
       button({ label: 'Edit', icon: 'edit', variant: 'secondary', on_click: act('edit') })
     ];
     const extra = [];
-    if (!root) {
+    if (!only_root) {
       extra.push(
         button({ label: 'Move Up', icon: 'arrow_up', variant: 'secondary', on_click: act('up') }),
         button({ label: 'Move Down', icon: 'arrow_down', variant: 'secondary', on_click: act('down') }),
