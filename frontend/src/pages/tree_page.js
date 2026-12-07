@@ -68,7 +68,24 @@ export function mount_tree_page(container) {
     }
   }
 
+  async function refresh_roots(select_id) {
+    try {
+      const data = await fetch_root();
+      model.set_roots(data.roots);
+      const target = select_id ?? model.root_id;
+      if (model.get(target)?.child_count > 0) await model.expand(target);
+      panel.invalidate();
+      await refresh_stats();
+      select(target);
+      canvas?.focus_node(target);
+      canvas?.reveal([target]);
+    } catch {
+      toast('The tree could not refresh. Reload the page to see the latest.', 'error');
+    }
+  }
+
   async function refresh_branch(parent_id, select_id) {
+    if (parent_id === null || parent_id === undefined) return refresh_roots(select_id);
     try {
       const details = await fetch_details(parent_id);
       model.patch_node(details.node);
@@ -105,9 +122,13 @@ export function mount_tree_page(container) {
           toast(action === 'up' ? 'It is already the first one.' : 'It is already the last one.');
           return;
         }
-        await model.reload_children(node.parent_id);
+        if (node.parent_id === null) {
+          const data = await fetch_root();
+          model.set_roots(data.roots);
+        } else await model.reload_children(node.parent_id);
         panel.invalidate();
         select(node.id);
+        canvas?.render();
       } catch (error) {
         toast(error.message, 'error');
       }
@@ -233,7 +254,7 @@ export function mount_tree_page(container) {
   view = async_view(tree_body, {
     loader: async () => {
       const data = await fetch_root();
-      model.set_root(data.root);
+      model.set_roots(data.roots);
       await model.expand(data.root.id);
       return data;
     },
@@ -266,7 +287,16 @@ export function mount_tree_page(container) {
   });
 
   const layout = h('div', { class: 'tree_layout' }, tree_card, panel.el);
-  const toolbar = h('div', { class: 'tree_toolbar' }, search.el, collapse_button);
+  const add_hub_button = state.is_admin
+    ? button({
+        label: 'Add First Level Item',
+        short_label: 'Add Hub',
+        icon: 'plus',
+        variant: 'secondary',
+        on_click: () => open_node_form({ mode: 'add', parent: null, rules: state.rules, on_saved: (created) => refresh_roots(created.id) })
+      })
+    : null;
+  const toolbar = h('div', { class: 'tree_toolbar' }, search.el, collapse_button, add_hub_button);
 
   container.replaceChildren(
     h(
